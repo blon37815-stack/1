@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Điểm Học Sinh</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, 
+                #667eea 0%, 
+                #764ba2 25%, 
+                #f093fb 50%, 
+                #f5576c 75%, 
+                #ff9a9e 100%);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            margin-bottom: 30px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+        }
+
+        h1 {
+            color: white;
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.3);
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.2rem;
+            font-weight: 300;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 992px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h2 i {
+            color: #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 1.1rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.9);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px 10px 0 0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #5a6fd8, #6a4190);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #00b09b, #96c93d);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #009b87, #86b536);
+            transform: translateY(-3px);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff416c, #ff4b2b);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #e63956, #e63a1f);
+            transform: translateY(-3px);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #8e9eab, #eef2f3);
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #7e8e9b, #dce2e3);
+            transform: translateY(-3px);
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 10px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        th, td {
+            padding: 18px 20px;
+            text-align: left;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+
+        tr:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .rating-excellent {
+            color: #00b09b;
+            font-weight: 700;
+            background: rgba(0, 176, 155, 0.1);
+            padding: 8px 15px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .rating-good {
+            color: #667eea;
+            font-weight: 700;
+            background: rgba(102, 126, 234, 0.1);
+            padding: 8px 15px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .rating-average {
+            color: #f39c12;
+            font-weight: 700;
+            background: rgba(243, 156, 18, 0.1);
+            padding: 8px 15px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .rating-poor {
+            color: #ff416c;
+            font-weight: 700;
+            background: rgba(255, 65, 108, 0.1);
+            padding: 8px 15px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px);
+        }
+
+        .stat-value {
+            font-size: 3rem;
+            font-weight: 700;
+            margin: 15px 0;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-size: 1.2rem;
+        }
+
+        .empty-message i {
+            font-size: 3rem;
+            color: #667eea;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .rating-guide {
+            margin-top: 25px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 12px;
+            border-left: 5px solid #667eea;
+        }
+
+        .rating-guide h3 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .rating-guide ul {
+            list-style: none;
+        }
+
+        .rating-guide li {
+            padding: 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .color-dot {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-buttons .btn {
+            padding: 8px 15px;
+            font-size: 0.9rem;
+        }
+
+        /* Hiệu ứng cho điểm số */
+        .score-high {
+            color: #00b09b;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .score-medium {
+            color: #f39c12;
+            font-weight: 700;
+        }
+
+        .score-low {
+            color: #ff416c;
+            font-weight: 700;
+        }
+
+        /* Animation cho thêm học sinh */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .btn {
+                width: 100%;
+                margin: 5px 0;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            th, td {
+                padding: 12px 10px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="glass-card">
+            <h1><i class="fas fa-graduation-cap"></i> Quản Lý Điểm Học Sinh</h1>
+            <p class="subtitle">Công cụ quản lý điểm số và xếp loại học sinh hiệu quả</p>
+        </header>
+
+        <div class="main-content">
+            <section class="glass-card">
+                <h2><i class="fas fa-user-plus"></i> Thông Tin Học Sinh</h2>
+                <form id="studentForm">
+                    <div class="form-group">
+                        <label for="studentId"><i class="fas fa-id-card"></i> Mã Học Sinh</label>
+                        <input type="text" id="studentId" placeholder="VD: HS001, HS002..." required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="studentName"><i class="fas fa-user"></i> Họ và Tên</label>
+                        <input type="text" id="studentName" placeholder="Nhập họ và tên học sinh" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="score"><i class="fas fa-star"></i> Điểm Số (0-10)</label>
+                        <input type="number" id="score" min="0" max="10" step="0.1" 
+                               placeholder="Nhập điểm từ 0 đến 10" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="rating"><i class="fas fa-trophy"></i> Xếp Loại</label>
+                        <select id="rating" disabled>
+                            <option value="">Hệ thống tự động xếp loại dựa trên điểm</option>
+                        </select>
+                    </div>
+                    
+                    <div class="btn-group">
+                        <button type="submit" class="btn btn-primary" id="addBtn">
+                            <i class="fas fa-plus"></i> Thêm Học Sinh
+                        </button>
+                        <button type="button" class="btn btn-success" id="updateBtn" style="display:none;">
+                            <i class="fas fa-save"></i> Cập Nhật
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="cancelBtn" style="display:none;">
+                            <i class="fas fa-times"></i> Hủy
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="resetFormBtn">
+                            <i class="fas fa-redo"></i> Làm Mới
+                        </button>
+                    </div>
+                </form>
+
+                <div class="rating-guide">
+                    <h3><i class="fas fa-info-circle"></i> Tiêu chí xếp loại</h3>
+                    <ul>
+                        <li>
+                            <span class="color-dot" style="background: #00b09b;"></span>
+                            <strong>Giỏi:</strong> Điểm từ 8.0 đến 10.0
+                        </li>
+                        <li>
+                            <span class="color-dot" style="background: #667eea;"></span>
+                            <strong>Khá:</strong> Điểm từ 6.5 đến dưới 8.0
+                        </li>
+                        <li>
+                            <span class="color-dot" style="background: #f39c12;"></span>
+                            <strong>Trung bình:</strong> Điểm từ 5.0 đến dưới 6.5
+                        </li>
+                        <li>
+                            <span class="color-dot" style="background: #ff416c;"></span>
+                            <strong>Yếu:</strong> Điểm dưới 5.0
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
+            <section class="glass-card">
+                <h2><i class="fas fa-list"></i> Danh Sách Học Sinh</h2>
+                <div class="table-container">
+                    <table id="studentTable">
+                        <thead>
+                            <tr>
+                                <th><i class="fas fa-hashtag"></i> Mã HS</th>
+                                <th><i class="fas fa-user"></i> Họ Tên</th>
+                                <th><i class="fas fa-star"></i> Điểm</th>
+                                <th><i class="fas fa-trophy"></i> Xếp Loại</th>
+                                <th><i class="fas fa-cog"></i> Thao Tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentTableBody">
+                            <!-- Dữ liệu sẽ được thêm vào đây bằng JavaScript -->
+                        </tbody>
+                    </table>
+                    <div id="emptyMessage" class="empty-message">
+                        <i class="fas fa-user-graduate"></i>
+                        <p>Chưa có dữ liệu học sinh.<br>Hãy thêm học sinh đầu tiên của bạn!</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div class="glass-card">
+            <h2><i class="fas fa-chart-bar"></i> Thống Kê</h2>
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-label">Tổng số học sinh</div>
+                    <div class="stat-value" id="totalStudents">0</div>
+                    <i class="fas fa-users" style="font-size: 2rem; color: #667eea;"></i>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-label">Học sinh Giỏi</div>
+                    <div class="stat-value" id="excellentCount">0</div>
+                    <i class="fas fa-crown" style="font-size: 2rem; color: #00b09b;"></i>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-label">Học sinh Khá</div>
+                    <div class="stat-value" id="goodCount">0</div>
+                    <i class="fas fa-award" style="font-size: 2rem; color: #667eea;"></i>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-label">Điểm trung bình</div>
+                    <div class="stat-value" id="overallAvg">0.0</div>
+                    <i class="fas fa-chart-line" style="font-size: 2rem; color: #764ba2;"></i>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>© 2023 Quản Lý Điểm Học Sinh | Thiết kế với <i class="fas fa-heart" style="color: #ff416c;"></i> bằng HTML, CSS & JavaScript</p>
+            <p>Background gradient animated</p>
+        </footer>
+    </div>
+
+    <script>
+        // Khởi tạo mảng học sinh
+        let students = [];
+        let currentEditIndex = -1;
+
+        // Hàm xác định xếp loại
+        function getRating(score) {
+            if (score >= 8.0) return "Giỏi";
+            if (score >= 6.5) return "Khá";
+            if (score >= 5.0) return "Trung bình";
+            return "Yếu";
+        }
+
+        // Hàm lấy class CSS cho xếp loại
+        function getRatingClass(rating) {
+            switch(rating) {
+                case "Giỏi": return "rating-excellent";
+                case "Khá": return "rating-good";
+                case "Trung bình": return "rating-average";
+                case "Yếu": return "rating-poor";
+                default: return "";
+            }
+        }
+
+        // Hàm lấy class CSS cho điểm
+        function getScoreClass(score) {
+            if (score >= 8.0) return "score-high";
+            if (score >= 5.0) return "score-medium";
+            return "score-low";
+        }
+
+        // Hiển thị danh sách học sinh
+        function renderStudents() {
+            const tableBody = document.getElementById('studentTableBody');
+            const emptyMessage = document.getElementById('emptyMessage');
+            
+            if (students.length === 0) {
+                tableBody.innerHTML = '';
+                emptyMessage.style.display = 'block';
+                return;
+            }
+            
+            emptyMessage.style.display = 'none';
+            tableBody.innerHTML = '';
+            
+            students.forEach((student, index) => {
+                const rating = getRating(student.score);
+                const ratingClass = getRatingClass(rating);
+                const scoreClass = getScoreClass(student.score);
+                
+                const row = document.createElement('tr');
+                row.className = 'fade-in';
+                
+                row.innerHTML = `
+                    <td><strong>${student.id}</strong></td>
+                    <td>${student.name}</td>
+                    <td class="${scoreClass}">${student.score.toFixed(1)}</td>
+                    <td><span class="${ratingClass}">${rating}</span></td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary" onclick="editStudent(${index})">
+                                <i class="fas fa-edit"></i> Sửa
+                            </button>
+                            <button class="btn btn-danger" onclick="deleteStudent(${index})">
+                                <i class="fas fa-trash"></i> Xóa
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+            
+            updateStats();
+        }
+
+        // Cập nhật thống kê
+        function updateStats() {
+            document.getElementById('totalStudents').textContent = students.length;
+            
+            if (students.length === 0) {
+                document.getElementById('excellentCount').textContent = '0';
+                document.getElementById('goodCount').textContent = '0';
+                document.getElementById('overallAvg').textContent = '0.0';
+                return;
+            }
+            
+            let excellentCount = 0;
+            let goodCount = 0;
+            let totalScore = 0;
+            
+            students.forEach(student => {
+                const rating = getRating(student.score);
+                if (rating === "Giỏi") excellentCount++;
+                if (rating === "Khá") goodCount++;
+                totalScore += student.score;
+            });
+            
+            document.getElementById('excellentCount').textContent = excellentCount;
+            document.getElementById('goodCount').textContent = goodCount;
+            document.getElementById('overallAvg').textContent = (totalScore / students.length).toFixed(1);
+        }
+
+        // Thêm học sinh mới
+        function addStudent() {
+            const id = document.getElementById('studentId').value.trim();
+            const name = document.getElementById('studentName').value.trim();
+            const score = parseFloat(document.getElementById('score').value);
+            
+            // Kiểm tra dữ liệu
+            if (students.some(student => student.id === id) && currentEditIndex === -1) {
+                alert('⚠️ Mã học sinh đã tồn tại! Vui lòng sử dụng mã khác.');
+                return;
+            }
+            
+            if (score < 0 || score > 10 || isNaN(score)) {
+                alert('❌ Điểm số phải nằm trong khoảng từ 0 đến 10!');
+                return;
+            }
+            
+            const newStudent = {
+                id,
+                name,
+                score
+            };
+            
+            if (currentEditIndex === -1) {
+                students.push(newStudent);
+            } else {
+                students[currentEditIndex] = newStudent;
+                currentEditIndex = -1;
+                document.getElementById('addBtn').style.display = 'inline-flex';
+                document.getElementById('updateBtn').style.display = 'none';
+                document.getElementById('cancelBtn').style.display = 'none';
+            }
+            
+            renderStudents();
+            resetForm();
+            
+            // Hiệu ứng thành công
+            const btn = currentEditIndex === -1 ? document.getElementById('addBtn') : document.getElementById('updateBtn');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-check"></i> Thành công!';
+            btn.style.background = 'linear-gradient(135deg, #00b09b, #96c93d)';
+            
+            setTimeout(() => {
+                if (currentEditIndex === -1) {
+                    btn.innerHTML = '<i class="fas fa-plus"></i> Thêm Học Sinh';
+                    btn.style.background = 'linear-gradient(135deg, #667eea, #764ba2)';
+                }
+            }, 1500);
+        }
+
+        // Chỉnh sửa học sinh
+        function editStudent(index) {
+            const student = students[index];
+            
+            document.getElementById('studentId').value = student.id;
+            document.getElementById('studentName').value = student.name;
+            document.getElementById('score').value = student.score;
+            document.getElementById('rating').value = getRating(student.score);
+            
+            currentEditIndex = index;
+            document.getElementById('addBtn').style.display = 'none';
+            document.getElementById('updateBtn').style.display = 'inline-flex';
+            document.getElementById('cancelBtn').style.display = 'inline-flex';
+            
+            // Cuộn đến form
+            document.querySelector('.form-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Xóa học sinh
+        function deleteStudent(index) {
+            if (confirm('Bạn có chắc chắn muốn xóa học sinh này?')) {
+                students.splice(index, 1);
+                renderStudents();
+                
+                if (currentEditIndex === index) {
+                    resetForm();
+                    currentEditIndex = -1;
+                }
+            }
+        }
+
+        // Reset form
+        function resetForm() {
+            document.getElementById('studentForm').reset();
+            document.getElementById('rating').value = '';
+            currentEditIndex = -1;
+            
+            document.getElementById('addBtn').style.display = 'inline-flex';
+            document.getElementById('updateBtn').style.display = 'none';
+            document.getElementById('cancelBtn').style.display = 'none';
+        }
+
+        // Cập nhật xếp loại khi nhập điểm
+        function updateRatingPreview() {
+            const scoreInput = document.getElementById('score');
+            const ratingSelect = document.getElementById('rating');
+            
+            if (scoreInput.value) {
+                const score = parseFloat(scoreInput.value);
+                const rating = getRating(score);
+                ratingSelect.value = rating;
+            } else {
+                ratingSelect.value = '';
+            }
+        }
+
+        // Khởi tạo trang web
+        document.addEventListener('DOMContentLoaded', function() {
+            renderStudents();
+            
+            // Xử lý form
+            document.getElementById('studentForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addStudent();
+            });
+            
+            // Xử lý nút cập nhật
+            document.getElementById('updateBtn').addEventListener('click', addStudent);
+            
+            // Xử lý nút hủy
+            document.getElementById('cancelBtn').addEventListener('click', resetForm);
+            
+            // Xử lý nút làm mới
+            document.getElementById('resetFormBtn').addEventListener('click', resetForm);
+            
+            // Cập nhật xếp loại khi nhập điểm
+            document.getElementById('score').addEventListener('input', updateRatingPreview);
+            
+            // Xử lý phím Enter
+            document.getElementById('score').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    document.getElementById('studentForm').dispatchEvent(new Event('submit'));
+                }
+            });
+        });
+    </script>
+</body>
+</html>
